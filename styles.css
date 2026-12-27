@@ -41,12 +41,16 @@ html, body {
 .app-shell {
   width: 100%;
   max-width: 390px;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
   margin: 0 auto;
   background-color: var(--bg-shell);
   border-left: 1px solid var(--border-light);
   border-right: 1px solid var(--border-light);
   position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 /* الهيدر */
@@ -55,6 +59,7 @@ html, body {
   color: #FFFFFF;
   padding: 14px 16px 12px;
   border-bottom: 3px solid var(--gold-main);
+  flex-shrink: 0;
 }
 
 .brand-row {
@@ -120,9 +125,11 @@ html, body {
   color: #141B17;
 }
 
-/* مساحة المحتوى مع هامش سفلي كافٍ حتى لا يغطي الزرار العايم أي محتوى على 390px */
+/* مساحة المحتوى قابلة للتمرير فوق الشريط السفلي بدون تداخل */
 .app-main {
-  padding: 14px 14px 92px;
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
 }
 
 .view-section.hidden {
@@ -713,17 +720,23 @@ html, body {
   background-color: #8CA095;
 }
 
-/* الزرار العايم: المساعد العقاري */
+/* الشريط السفلي وزرار المساعد العقاري بدون تغطية أي محتوى */
+.assistant-dock {
+  flex-shrink: 0;
+  background-color: var(--bg-shell);
+  border-top: 1px solid var(--border-light);
+  padding: 8px 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+
 .assistant-fab {
-  position: fixed;
-  bottom: 14px;
-  left: max(14px, calc(50% - 195px + 14px));
-  z-index: 40;
+  position: static;
   background-color: var(--green-dark);
   color: #FFFFFF;
   border: 2px solid var(--gold-main);
   border-radius: 999px;
-  padding: 9px 14px;
+  padding: 8px 14px;
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -731,7 +744,6 @@ html, body {
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(17, 75, 54, 0.22);
 }
 
 /* المودالات */

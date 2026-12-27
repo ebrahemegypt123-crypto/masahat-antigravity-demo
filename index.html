@@ -198,7 +198,7 @@
             </div>
             <div class="stat-block">
               <span class="stat-label">مهام خلصت من إجمالي مهامك</span>
-              <strong class="stat-val" id="stat-done-ratio">0 / 0</strong>
+              <strong class="stat-val" id="stat-done-ratio">0 من 0</strong>
             </div>
           </div>
 
@@ -232,13 +232,15 @@
       </section>
     </main>
 
-    <!-- الزرار العايم: المساعد العقاري -->
-    <button id="assistant-fab" class="assistant-fab" type="button" aria-label="المساعد العقاري">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-      </svg>
-      <span>المساعد العقاري</span>
-    </button>
+    <!-- شريط سفلي مخصص للزرار حتى لا يغطي أي محتوى أو زرار على 390 بكسل -->
+    <div class="assistant-dock">
+      <button id="assistant-fab" class="assistant-fab" type="button" aria-label="المساعد العقاري">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <span>المساعد العقاري</span>
+      </button>
+    </div>
   </div>
 
   <!-- ==================== مودال تفاصيل العقار + الخريطة ==================== -->

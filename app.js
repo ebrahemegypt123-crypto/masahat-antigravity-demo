@@ -522,7 +522,7 @@ function renderOfficeDashboard() {
   dom.statViewings.textContent = String(pendingViewings);
   dom.statRentAmount.textContent = formatSAR(remainingRentAmount);
   dom.statRentCount.textContent = `${pendingRents.length} متأخر`;
-  dom.statDoneRatio.textContent = `${doneCount} / ${totalCount}`;
+  dom.statDoneRatio.textContent = `${doneCount} من ${totalCount}`;
 
   dom.progressText.textContent = `خلصت ${doneCount} من ${totalCount} مهام`;
   dom.progressPercent.textContent = `${percent}%`;
