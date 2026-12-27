@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>مساحة العقار — بيت على قد دخلك</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- الهيدر -->
+    <header class="app-header">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M3 10.5L12 3L21 10.5V20C21 20.55 20.55 21 20 21H4C3.45 21 3 20.55 3 20V10.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M9 21V13H15V21" stroke="#C49A3D" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">مساحة العقار</span>
+          <span class="brand-sub">حاسبة التمويل والعقار التجريبية</span>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="تبديل الواجهة">
+        <button id="tab-client" class="mode-tab active" role="tab" aria-selected="true" type="button">
+          صفحة العميل
+        </button>
+        <button id="tab-office" class="mode-tab" role="tab" aria-selected="false" type="button">
+          نسخة المكتب
+        </button>
+      </nav>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="app-main">
+      <!-- ==================== ١) صفحة العميل ==================== -->
+      <section id="client-view" class="view-section active" aria-label="صفحة العميل">
+        <!-- عنوان + شريط الدخل الشهري -->
+        <div class="hero-card">
+          <div class="hero-top">
+            <h1 class="hero-title">بيت على قد دخلك</h1>
+            <span class="estimate-badge">حساب تقديري</span>
+          </div>
+
+          <div class="income-row">
+            <label for="income-slider" class="income-label">الدخل الشهري</label>
+            <div class="income-value" id="income-display">12,000 ر.س</div>
+          </div>
+
+          <input
+            id="income-slider"
+            class="income-slider"
+            type="range"
+            min="3000"
+            max="60000"
+            step="500"
+            value="12000"
+            aria-label="شريط الدخل الشهري"
+          />
+
+          <div class="slider-bounds">
+            <span>3,000 ر.س</span>
+            <span>60,000 ر.س</span>
+          </div>
+
+          <div class="power-grid">
+            <div class="power-box">
+              <span class="power-label">أقصى قسط شهري (45%)</span>
+              <strong class="power-val" id="max-installment-display">5,400 ر.س</strong>
+            </div>
+            <div class="power-box power-box-gold">
+              <span class="power-label">قدرة الشراء التقديرية</span>
+              <strong class="power-val" id="purchase-power-display">757,895 ر.س</strong>
+            </div>
+          </div>
+
+          <p class="formula-note">
+            استقطاع 45% من الدخل · مقدم 10% · مدة 25 سنة · ربح 5.5% مرابحة
+          </p>
+        </div>
+
+        <!-- البحث بالجملة الطبيعية + زرار فلترة -->
+        <div class="search-controls">
+          <div class="search-bar-wrap">
+            <input
+              id="nlp-search-input"
+              class="search-input"
+              type="text"
+              placeholder="ابحث بجملة طبيعية: فيلا في العليا تحت 500 ألف و6 غرف"
+              aria-label="بحث بالجملة الطبيعية"
+            />
+            <button id="nlp-clear-btn" class="search-clear-btn hidden" type="button" aria-label="مسح البحث">×</button>
+          </div>
+
+          <div class="filter-bar-row">
+            <button id="toggle-filters-btn" class="filter-toggle-btn" type="button" aria-expanded="false">
+              <span>فلترة</span>
+              <span id="active-filters-count" class="filter-count-badge">0</span>
+            </button>
+            <div class="results-meta" id="results-count-text">10 عقارات</div>
+          </div>
+
+          <!-- لوحة الفلاتر المطوية -->
+          <div id="filters-panel" class="filters-panel hidden">
+            <div class="filter-field">
+              <label for="filter-type">نوع العقار</label>
+              <select id="filter-type">
+                <option value="">الكل</option>
+                <option value="فيلا">فيلا</option>
+                <option value="شقة">شقة</option>
+                <option value="دوبلكس">دوبلكس</option>
+                <option value="تاون هاوس">تاون هاوس</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label for="filter-district">الحي</label>
+              <select id="filter-district">
+                <option value="">الكل</option>
+              </select>
+            </div>
+
+            <div class="filter-row-2">
+              <div class="filter-field">
+                <label for="filter-rooms">أقل عدد غرف</label>
+                <select id="filter-rooms">
+                  <option value="">الكل</option>
+                  <option value="2">2+ غرف</option>
+                  <option value="3">3+ غرف</option>
+                  <option value="4">4+ غرف</option>
+                  <option value="5">5+ غرف</option>
+                  <option value="6">6 غرف</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="filter-affordability">حالة القدرة</label>
+                <select id="filter-affordability">
+                  <option value="">الكل</option>
+                  <option value="affordable">في قدرتك فقط</option>
+                  <option value="needs_down">محتاج مقدم</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="filter-field">
+              <label for="filter-max-price">أقصى سعر</label>
+              <select id="filter-max-price">
+                <option value="">بدون حد</option>
+                <option value="600000">تحت 600,000 ر.س</option>
+                <option value="800000">تحت 800,000 ر.س</option>
+                <option value="1000000">تحت 1,000,000 ر.س</option>
+                <option value="1500000">تحت 1,500,000 ر.س</option>
+              </select>
+            </div>
+
+            <div class="filters-actions">
+              <button id="reset-filters-btn" class="btn-secondary-sm" type="button">مسح الفلاتر</button>
+            </div>
+          </div>
+
+          <!-- تنبيه البدائل عند إزالة شروط في البحث الطبيعي -->
+          <div id="nlp-relaxation-banner" class="relaxation-banner hidden" role="status"></div>
+        </div>
+
+        <!-- قائمة كروت العقارات -->
+        <div id="properties-list" class="properties-list"></div>
+      </section>
+
+      <!-- ==================== ٤) نسخة المكتب — شغلك النهارده ==================== -->
+      <section id="office-view" class="view-section hidden" aria-label="نسخة المكتب">
+        <div class="office-header-card">
+          <div class="office-title-row">
+            <h1 class="hero-title">شغلك النهارده</h1>
+            <span class="office-badge">مكتب الوساطة</span>
+          </div>
+
+          <!-- أربع بلوكات الملخص -->
+          <div class="office-stats-grid">
+            <div class="stat-block">
+              <span class="stat-label">اتصالات النهارده</span>
+              <strong class="stat-val" id="stat-calls">0</strong>
+            </div>
+            <div class="stat-block">
+              <span class="stat-label">معاينات النهارده</span>
+              <strong class="stat-val" id="stat-viewings">0</strong>
+            </div>
+            <div class="stat-block stat-block-gold">
+              <span class="stat-label">إيجارات متأخرة</span>
+              <strong class="stat-val" id="stat-rent-amount">0 ر.س</strong>
+              <span class="stat-sub" id="stat-rent-count">0 متأخر</span>
+            </div>
+            <div class="stat-block">
+              <span class="stat-label">مهام خلصت من إجمالي مهامك</span>
+              <strong class="stat-val" id="stat-done-ratio">0 / 0</strong>
+            </div>
+          </div>
+
+          <!-- شريط التقدم -->
+          <div class="progress-wrap">
+            <div class="progress-header">
+              <span id="progress-text">خلصت 0 من 0 مهام</span>
+              <strong id="progress-percent">0%</strong>
+            </div>
+            <div class="progress-track">
+              <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- القوائم الثلاث -->
+        <div class="office-list-section">
+          <h2 class="section-heading">اتصالات النهارده</h2>
+          <div id="office-calls-list" class="task-list"></div>
+        </div>
+
+        <div class="office-list-section">
+          <h2 class="section-heading">معاينات النهارده</h2>
+          <div id="office-viewings-list" class="task-list"></div>
+        </div>
+
+        <div class="office-list-section">
+          <h2 class="section-heading">إيجارات متأخرة</h2>
+          <div id="office-rents-list" class="task-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- الزرار العايم: المساعد العقاري -->
+    <button id="assistant-fab" class="assistant-fab" type="button" aria-label="المساعد العقاري">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <span>المساعد العقاري</span>
+    </button>
+  </div>
+
+  <!-- ==================== مودال تفاصيل العقار + الخريطة ==================== -->
+  <div id="property-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-prop-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="modal-prop-title" class="modal-title">تفاصيل العقار</h2>
+        <button id="close-property-modal" class="modal-close-btn" type="button" aria-label="إغلاق">×</button>
+      </div>
+      <div id="property-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== مودال رسالة واتساب جاهزة ==================== -->
+  <div id="whatsapp-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="wa-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="wa-modal-title" class="modal-title">رسالة واتساب جاهزة</h2>
+        <button id="close-wa-modal" class="modal-close-btn" type="button" aria-label="إغلاق">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="wa-notice" class="wa-notice hidden">
+          راجع النص قبل الإرسال — لن يتم الإرسال تلقائيًا
+        </div>
+        <label for="wa-message-textarea" class="wa-label">نص الرسالة</label>
+        <textarea id="wa-message-textarea" class="wa-textarea" rows="7" readonly></textarea>
+        <div id="wa-copy-feedback" class="wa-copy-feedback hidden">تم نسخ الرسالة بنجاح</div>
+        <div class="wa-actions">
+          <button id="wa-copy-btn" class="btn-secondary" type="button">انسخ الرسالة</button>
+          <a id="wa-open-link" class="btn-primary" href="#" target="_blank" rel="noopener noreferrer">افتح واتساب</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== مودال المساعد العقاري ==================== -->
+  <div id="assistant-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="assistant-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="assistant-modal-title" class="modal-title">المساعد العقاري</h2>
+        <button id="close-assistant-modal" class="modal-close-btn" type="button" aria-label="إغلاق">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="assistant-intro">ملخص سريع مبني على حاسبة التمويل الموحدة والبحث الطبيعي:</p>
+        <div id="assistant-summary-box" class="assistant-box"></div>
+        <div class="assistant-tips">
+          <h3 class="assistant-sub">أمثلة بحث بالجملة الطبيعية:</h3>
+          <button class="assistant-chip-btn" type="button" data-query="فيلا في العليا تحت 500 ألف و6 غرف">فيلا في العليا تحت 500 ألف و6 غرف</button>
+          <button class="assistant-chip-btn" type="button" data-query="شقة في الصحافة تحت 700 ألف و3 غرف">شقة في الصحافة تحت 700 ألف و3 غرف</button>
+          <button class="assistant-chip-btn" type="button" data-query="دوبلكس في قرطبة">دوبلكس في قرطبة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="calculator.js"></script>
+  <script src="data.js"></script>
+  <script src="nlp-search.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
